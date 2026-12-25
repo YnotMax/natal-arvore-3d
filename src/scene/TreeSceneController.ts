@@ -197,7 +197,7 @@ export class TreeSceneController {
     this.renderer.setPixelRatio(this.pixelRatio);
     this.renderer.setSize(width, height);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.06;
+    this.renderer.toneMappingExposure = 0.95;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.domElement.style.display = 'block';
     this.renderer.domElement.style.width = '100%';
@@ -237,9 +237,9 @@ export class TreeSceneController {
     const renderPass = new RenderPass(this.scene, this.camera);
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(width, height),
-      0.42,
-      0.36,
-      0.72,
+      0.24,
+      0.24,
+      0.88,
     );
     const outputPass = new OutputPass();
 
@@ -766,13 +766,15 @@ export class TreeSceneController {
       this.fireworks.triggerRandom(true, elapsed, this.camera.position, this.controls.target);
     }
 
-    // Dynamic bloom lift reacting to real bass + beat hits
-    this.bloomPass.strength =
-      0.42 +
-      snap.beatPulse * 0.07 +
-      bands.bass * 0.24 +
-      bands.beatHit * 0.16 +
-      (snap.isClimaxWindow ? 0.12 : 0);
+    // Subtle, controlled bloom lift reacting to real bass + beat hits (never washes out)
+    this.bloomPass.strength = Math.min(
+      0.38,
+      0.22 +
+        snap.beatPulse * 0.03 +
+        bands.bass * 0.07 +
+        bands.beatHit * 0.05 +
+        (snap.isClimaxWindow ? 0.04 : 0),
+    );
 
     // Camera choreography (disabled once user manually drags/zooms)
     this.controls.autoRotateSpeed = snap.rotateSpeed + bands.energy * 0.35;

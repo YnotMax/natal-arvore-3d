@@ -95,10 +95,10 @@ export function createAsciiMorphMaterial({
 
         vec3 pos = mix(revealedPos, aScatterPos, eased);
 
-        // Live music vibration: bass expands & breathes the tree; treble adds micro-shimmer
-        float musicRadial = 1.0 + (uAudioBass * 0.065 + uBeatPulse * 0.032) * revealEase * (1.0 - eased);
+        // Live music vibration: gentle radial bass breath + subtle treble shimmer
+        float musicRadial = 1.0 + (uAudioBass * 0.042 + uBeatPulse * 0.022) * revealEase * (1.0 - eased);
         pos.xz *= musicRadial;
-        pos.y += sin(uTime * 10.0 + aPhase * 3.0) * uAudioTreble * 0.022 * revealEase * (1.0 - eased);
+        pos.y += sin(uTime * 10.0 + aPhase * 3.0) * uAudioTreble * 0.015 * revealEase * (1.0 - eased);
 
         // Helical swirl arc during scatter transition
         float arc = sin(eased * 3.14159265);
@@ -116,14 +116,14 @@ export function createAsciiMorphMaterial({
 
         vec3 baseColor = mix(aRainbowColor, aClassicColor, uTheme);
 
-        // Music-synced upward light wave + rhythmic ornament beat pulse + live treble sparkle
+        // Music-synced upward light wave + rhythmic ornament beat pulse (capped to keep glyphs crisp)
         float waveDist = abs(fract(yNorm - uMusicWave + 0.5) - 0.5);
-        float waveBoost = exp(-waveDist * waveDist * 30.0) * (0.34 + uAudioBass * 0.35) * revealEase;
-        float ornamentBeat = (uBeatPulse * 0.44 + uAudioBass * 0.38) * clamp(aKind, 0.0, 1.0) * revealEase;
-        float trebleSparkle = uAudioTreble * 0.32 * (0.5 + 0.5 * sin(uTime * 14.0 + aPhase * 4.0)) * revealEase;
+        float waveBoost = exp(-waveDist * waveDist * 38.0) * (0.14 + uAudioBass * 0.12) * revealEase;
+        float ornamentBeat = (uBeatPulse * 0.18 + uAudioBass * 0.14) * clamp(aKind, 0.0, 1.0) * revealEase;
+        float trebleSparkle = uAudioTreble * 0.10 * (0.5 + 0.5 * sin(uTime * 14.0 + aPhase * 4.0)) * revealEase;
 
         // Subtle twinkle, stronger on ornaments / star particles (aKind >= 0.8)
-        float twinkleAmp = mix(0.14, 0.28, clamp(aKind, 0.0, 1.0));
+        float twinkleAmp = mix(0.12, 0.22, clamp(aKind, 0.0, 1.0));
         float twinkle = (1.0 - twinkleAmp * 0.5) + twinkleAmp * sin(uTime * uTwinkleSpeed + aPhase * 2.1);
 
         // Dim & shrink central tree canopy strongly when an interior motif is active so motifs never clash with tree colors
@@ -133,14 +133,15 @@ export function createAsciiMorphMaterial({
           * (1.0 - smoothstep(3.55, 4.25, position.y));
         float coreFade = mix(1.0, 1.0 - 0.88 * inCore * uReindeer * (1.0 - eased), uDimCenterForReindeer);
 
-        vColor = baseColor * (twinkle + waveBoost + ornamentBeat + trebleSparkle) * coreFade;
+        float totalLight = min(1.32, twinkle + waveBoost + ornamentBeat + trebleSparkle);
+        vColor = baseColor * totalLight * coreFade;
         vCharIndex = aCharIndex;
         vAlpha = revealEase * mix(1.0, 0.92, eased) * mix(1.0, 0.14, inCore * uReindeer * uDimCenterForReindeer * (1.0 - eased));
 
         vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
         gl_Position = projectionMatrix * mvPosition;
 
-        float sizeBoost = revealEase * (1.0 + ornamentBeat * 0.45 + waveBoost * 0.26 + uAudioBass * 0.14)
+        float sizeBoost = revealEase * (1.0 + ornamentBeat * 0.18 + waveBoost * 0.10 + uAudioBass * 0.06)
           * mix(1.0, 1.15, eased)
           * mix(1.0, 0.58, inCore * uReindeer * uDimCenterForReindeer * (1.0 - eased));
         gl_PointSize = clamp(aSize * sizeBoost * uPixelRatio * (uViewportScale / max(-mvPosition.z, 1.0)), 2.0, 64.0);
