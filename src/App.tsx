@@ -518,8 +518,7 @@ export function App() {
             </h1>
             {showWishCard && (
               <p className="snow-wish-message">
-                Que o teu Natal seja iluminado e que 2027 venha cheio de paz, saúde e grandes conquistas! ✨
-                <span className="snow-wish-author"> — Feito com código por Tony Max (@tony_max_silva)</span>
+                Boas festas e um excelente 2027
               </p>
             )}
           </header>
